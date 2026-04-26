@@ -8,7 +8,7 @@ import Composer from './chat/Composer'
 export default function ChatPanel() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
   const { available: chatAvailable, loading: checkingAvailability } = useChatAvailability()
-  const { sessions, loading: loadingSessions, createSession, refresh: refreshSessions } = useChatSessions()
+  const { sessions, loading: loadingSessions, createSession, endSession, refresh: refreshSessions } = useChatSessions()
   const {
     messages,
     isStreaming,
@@ -19,12 +19,19 @@ export default function ChatPanel() {
     regenerate,
   } = useChat(activeSessionId)
 
-  const handleCreateSession = useCallback(async () => {
-    const session = await createSession()
+  const handleCreateSession = useCallback(async (profile?: string) => {
+    const session = await createSession(profile)
     if (session) {
       setActiveSessionId(session.id)
     }
   }, [createSession])
+
+  const handleDeleteSession = useCallback(async (sessionId: string) => {
+    await endSession(sessionId)
+    if (activeSessionId === sessionId) {
+      setActiveSessionId(null)
+    }
+  }, [endSession, activeSessionId])
 
   const handleSendMessage = useCallback(
     async (content: string) => {
@@ -146,6 +153,7 @@ export default function ChatPanel() {
             activeSessionId={activeSessionId}
             onSelect={setActiveSessionId}
             onCreate={handleCreateSession}
+            onDelete={handleDeleteSession}
             loading={loadingSessions}
           />
         </div>

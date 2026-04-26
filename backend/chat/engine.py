@@ -113,8 +113,10 @@ class ChatEngine:
         if not self._hermes_path:
             return False
         try:
+            # Use --help instead of --version because --version may hang
+            # in environments without a controlling TTY
             result = subprocess.run(
-                [self._hermes_path, "--version"], capture_output=True, timeout=5
+                [self._hermes_path, "--help"], capture_output=True, timeout=5
             )
             return result.returncode == 0
         except Exception:
